@@ -1,0 +1,18 @@
+# Secrets and environment files
+.env
+.env.*
+
+# Python virtual environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local export outputs
+*.csv
+enriched_results.json
+
+# OS artifacts
+.DS_Store
+Thumbs.db

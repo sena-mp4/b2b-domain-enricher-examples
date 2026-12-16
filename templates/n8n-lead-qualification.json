@@ -1,0 +1,291 @@
+{
+  "name": "B2B Domain Enricher - Lead Qualification",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-1111-4111-8111-000000000001",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Replace this list with domains from Google Sheets, HubSpot, Clay, or a webhook.\nreturn [\n  {\n    json: {\n      domains: [\n        'rdstation.com',\n        'nuvemshop.com.br',\n        'olist.com'\n      ]\n    }\n  }\n];"
+      },
+      "id": "a1b2c3d4-2222-4222-8222-000000000002",
+      "name": "Sample Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/sena.mp4~domain-enricher/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: $json.domains, maxPagesPerDomain: 4, respectRobotsTxt: true, includePersonalEmails: false, checkMxRecords: true, maxConcurrency: 25, scanTagManager: true, proxyConfiguration: { useApifyProxy: true } }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a1b2c3d4-3333-4333-8333-000000000003",
+      "name": "Enrich Domains (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-status-ok",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-ad-pixels-not-empty",
+              "leftValue": "={{ $json.adPixels }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cond-google-workspace",
+              "leftValue": "={{ $json.emailProvider }}",
+              "rightValue": "Google Workspace",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-4444-4444-8444-000000000004",
+      "name": "Filter Qualified Leads",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-domain",
+              "name": "domain",
+              "value": "={{ $json.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "field-final-url",
+              "name": "finalUrl",
+              "value": "={{ $json.finalUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "field-primary-email",
+              "name": "primaryEmail",
+              "value": "={{ $json.emails?.[0] || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "field-all-emails",
+              "name": "allEmails",
+              "value": "={{ ($json.emails || []).join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "field-email-provider",
+              "name": "emailProvider",
+              "value": "={{ $json.emailProvider }}",
+              "type": "string"
+            },
+            {
+              "id": "field-has-valid-mx",
+              "name": "hasValidMx",
+              "value": "={{ $json.hasValidMx }}",
+              "type": "boolean"
+            },
+            {
+              "id": "field-whatsapp",
+              "name": "whatsapp",
+              "value": "={{ $json.whatsappLinks?.[0] || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "field-phones",
+              "name": "phones",
+              "value": "={{ ($json.phones || []).join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "field-ad-pixels",
+              "name": "adPixels",
+              "value": "={{ ($json.adPixels || []).join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "field-runs-meta-ads",
+              "name": "runsMetaAds",
+              "value": "={{ $json.runsMetaAds }}",
+              "type": "boolean"
+            },
+            {
+              "id": "field-runs-google-ads",
+              "name": "runsGoogleAds",
+              "value": "={{ $json.runsGoogleAds }}",
+              "type": "boolean"
+            },
+            {
+              "id": "field-runs-tiktok-ads",
+              "name": "runsTikTokAds",
+              "value": "={{ $json.runsTikTokAds }}",
+              "type": "boolean"
+            },
+            {
+              "id": "field-tech-stack",
+              "name": "techStack",
+              "value": "={{ ($json.techStack || []).join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "field-linkedin",
+              "name": "linkedinUrl",
+              "value": "={{ $json.socialLinks?.linkedin?.[0] || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "field-contact-form",
+              "name": "hasContactForm",
+              "value": "={{ $json.hasContactForm }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-5555-4555-8555-000000000005",
+      "name": "Format Lead for CRM",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1220,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup\n1. Set `APIFY_TOKEN` in your n8n environment variables (or replace the Authorization header with an n8n HTTP Header Auth credential).\n2. Edit the **Sample Domains** node or connect a Google Sheets / CRM trigger.\n3. Connect **Format Lead for CRM** to Google Sheets, Smartlead, Instantly, or HubSpot.",
+        "height": 180,
+        "width": 420
+      },
+      "id": "a1b2c3d4-6666-4666-8666-000000000006",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        60
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Sample Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample Domains": {
+      "main": [
+        [
+          {
+            "node": "Enrich Domains (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Domains (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Filter Qualified Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Qualified Leads": {
+      "main": [
+        [
+          {
+            "node": "Format Lead for CRM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

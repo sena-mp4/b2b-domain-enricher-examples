@@ -1,0 +1,194 @@
+[
+  {
+    "input": "https://nordicbrewgoods.com",
+    "domain": "nordicbrewgoods.com",
+    "finalDomain": "nordicbrewgoods.com",
+    "finalUrl": "https://nordicbrewgoods.com/",
+    "httpStatus": 200,
+    "status": "ok",
+    "error": null,
+    "title": "Nordic Brew Goods | Specialty Coffee Equipment",
+    "metaDescription": "Precision pour-over brewers, grinders, and accessories shipped worldwide.",
+    "language": "en",
+    "emails": [
+      "support@nordicbrewgoods.com",
+      "wholesale@nordicbrewgoods.com"
+    ],
+    "genericEmails": [
+      "support@nordicbrewgoods.com",
+      "wholesale@nordicbrewgoods.com"
+    ],
+    "personalEmails": [],
+    "personalEmailsFilteredOut": 1,
+    "hasValidMx": true,
+    "emailProvider": "Google Workspace",
+    "mxRecords": [
+      "aspmx.l.google.com",
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com"
+    ],
+    "phones": [
+      "+14155550192"
+    ],
+    "whatsappLinks": [],
+    "hasContactForm": true,
+    "socialLinks": {
+      "instagram": [
+        "https://www.instagram.com/nordicbrewgoods"
+      ],
+      "linkedin": [
+        "https://www.linkedin.com/company/nordic-brew-goods"
+      ]
+    },
+    "adPixels": [
+      "Google Ads",
+      "Meta Pixel"
+    ],
+    "runsMetaAds": true,
+    "runsGoogleAds": true,
+    "runsTikTokAds": false,
+    "techStack": [
+      "Google Ads",
+      "Google Analytics 4",
+      "Google Tag Manager",
+      "Klaviyo",
+      "Meta Pixel",
+      "Shopify"
+    ],
+    "techByCategory": {
+      "ads": [
+        "Google Ads",
+        "Meta Pixel"
+      ],
+      "analytics": [
+        "Google Analytics 4",
+        "Google Tag Manager"
+      ],
+      "crm_marketing": [
+        "Klaviyo"
+      ],
+      "ecommerce": [
+        "Shopify"
+      ]
+    },
+    "robotsTxtChecked": true,
+    "personalEmailsIncluded": false,
+    "pagesVisitedCount": 2,
+    "pagesVisited": [
+      "https://nordicbrewgoods.com/",
+      "https://nordicbrewgoods.com/pages/contact"
+    ]
+  },
+  {
+    "input": "vortexlogistica.com.br",
+    "domain": "vortexlogistica.com.br",
+    "finalDomain": "vortexlogistica.com.br",
+    "finalUrl": "https://www.vortexlogistica.com.br/",
+    "httpStatus": 200,
+    "status": "ok",
+    "error": null,
+    "title": "Vortex Logistica | Transporte B2B e Armazenagem",
+    "metaDescription": "Solucoes de distribuicao fracionada e armazenagem para industrias no Brasil.",
+    "language": "pt-BR",
+    "emails": [
+      "comercial@vortexlogistica.com.br"
+    ],
+    "genericEmails": [
+      "comercial@vortexlogistica.com.br"
+    ],
+    "personalEmails": [],
+    "personalEmailsFilteredOut": 2,
+    "hasValidMx": true,
+    "emailProvider": "Microsoft 365",
+    "mxRecords": [
+      "vortexlogistica-com-br.mail.protection.outlook.com"
+    ],
+    "phones": [
+      "+551130004410"
+    ],
+    "whatsappLinks": [
+      "https://wa.me/5511998765432"
+    ],
+    "hasContactForm": true,
+    "socialLinks": {
+      "linkedin": [
+        "https://www.linkedin.com/company/vortex-logistica"
+      ],
+      "instagram": [
+        "https://www.instagram.com/vortexlogistica"
+      ]
+    },
+    "adPixels": [
+      "Google Ads",
+      "LinkedIn Insight Tag"
+    ],
+    "runsMetaAds": false,
+    "runsGoogleAds": true,
+    "runsTikTokAds": false,
+    "techStack": [
+      "Google Ads",
+      "Google Tag Manager",
+      "LinkedIn Insight Tag",
+      "RD Station",
+      "WordPress"
+    ],
+    "techByCategory": {
+      "ads": [
+        "Google Ads",
+        "LinkedIn Insight Tag"
+      ],
+      "analytics": [
+        "Google Tag Manager"
+      ],
+      "cms": [
+        "WordPress"
+      ],
+      "crm_marketing": [
+        "RD Station"
+      ]
+    },
+    "robotsTxtChecked": true,
+    "personalEmailsIncluded": false,
+    "pagesVisitedCount": 2,
+    "pagesVisited": [
+      "https://www.vortexlogistica.com.br/",
+      "https://www.vortexlogistica.com.br/contato"
+    ]
+  },
+  {
+    "input": "enterprisecloud.io",
+    "domain": "enterprisecloud.io",
+    "finalDomain": "enterprisecloud.io",
+    "finalUrl": "https://enterprisecloud.io/",
+    "httpStatus": 403,
+    "status": "blocked_cloudflare",
+    "error": "Blocked by Cloudflare challenge",
+    "title": "",
+    "metaDescription": "",
+    "language": null,
+    "emails": [],
+    "genericEmails": [],
+    "personalEmails": [],
+    "personalEmailsFilteredOut": 0,
+    "hasValidMx": true,
+    "emailProvider": "Proofpoint",
+    "mxRecords": [
+      "mxa-001a2b01.gslb.pphosted.com",
+      "mxb-001a2b01.gslb.pphosted.com"
+    ],
+    "phones": [],
+    "whatsappLinks": [],
+    "hasContactForm": false,
+    "socialLinks": {},
+    "adPixels": [],
+    "runsMetaAds": false,
+    "runsGoogleAds": false,
+    "runsTikTokAds": false,
+    "techStack": [],
+    "techByCategory": {},
+    "robotsTxtChecked": true,
+    "personalEmailsIncluded": false,
+    "pagesVisitedCount": 0,
+    "pagesVisited": []
+  }
+]
