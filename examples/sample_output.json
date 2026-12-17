@@ -22,6 +22,22 @@
     "mxRecords": [
       "chubbiesshorts-com.mail.protection.outlook.com"
     ],
+    "spfRecord": "v=spf1 include:spf.protection.outlook.com include:mailgun.org include:klaviyomail.com include:mail.epcservices.com include:mail.zendesk.com include:customeriomail.com ~all",
+    "spfIncludes": [
+      "spf.protection.outlook.com",
+      "mailgun.org",
+      "klaviyomail.com",
+      "mail.epcservices.com",
+      "mail.zendesk.com",
+      "customeriomail.com"
+    ],
+    "dmarcPolicy": "none",
+    "dnsTechSignals": [
+      "Atlassian",
+      "Klaviyo",
+      "Mailgun",
+      "Zendesk"
+    ],
     "phones": [],
     "whatsappLinks": [],
     "hasContactForm": true,
@@ -126,6 +142,17 @@
       "alt2.aspmx.l.google.com",
       "aspmx.l.google.com"
     ],
+    "spfRecord": "v=spf1 include:servers.mcsv.net include:spf.mandrillapp.com include:_spf.google.com -all",
+    "spfIncludes": [
+      "servers.mcsv.net",
+      "spf.mandrillapp.com",
+      "_spf.google.com"
+    ],
+    "dmarcPolicy": "none",
+    "dnsTechSignals": [
+      "Klaviyo",
+      "Mailchimp"
+    ],
     "phones": [],
     "whatsappLinks": [
       "https://wa.me/5511955025784",
@@ -205,11 +232,11 @@
       "infrastructure": [
         "Cloudflare"
       ],
-      "crm_marketing": [
-        "Zendesk"
-      ],
       "email_delivery": [
         "Amazon SES"
+      ],
+      "crm_marketing": [
+        "Zendesk"
       ]
     },
     "robotsTxtChecked": true,
@@ -220,6 +247,19 @@
       "alt1.aspmx.l.google.com",
       "alt2.aspmx.l.google.com",
       "aspmx.l.google.com"
+    ],
+    "spfRecord": "v=spf1 include:spf.luisaviaroma.com include:spfpartners1.luisaviaroma.com include:_spf.google.com include:amazonses.com include:mail.zendesk.com ~all",
+    "spfIncludes": [
+      "spf.luisaviaroma.com",
+      "spfpartners1.luisaviaroma.com",
+      "_spf.google.com",
+      "amazonses.com",
+      "mail.zendesk.com"
+    ],
+    "dmarcPolicy": "reject",
+    "dnsTechSignals": [
+      "Amazon SES",
+      "Zendesk"
     ]
   }
 ]

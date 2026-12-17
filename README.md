@@ -12,14 +12,14 @@ For each input domain, the Actor returns a structured record containing:
 - Request and resolution metadata: `input`, `domain`, `finalDomain`, `finalUrl`, `httpStatus`, `status`, `error`, `pagesVisitedCount`, `pagesVisited`, `robotsTxtChecked`
 - Page metadata: `title`, `metaDescription`, `language`
 - Contacts and forms: `emails`, `genericEmails`, `personalEmails`, `personalEmailsFilteredOut`, `personalEmailsIncluded`, `phones`, `whatsappLinks` (`wa.me`), `hasContactForm`, `socialLinks`
-- DNS MX validation: `hasValidMx`, `emailProvider` (Google Workspace, Microsoft 365, Proofpoint, Mimecast, Zoho Mail, and others), `mxRecords`
+- DNS MX, SPF, DMARC & tech signals: `hasValidMx`, `emailProvider` (Google Workspace, Microsoft 365, Proofpoint, Mimecast, Zoho Mail, and others), `mxRecords`, `spfRecord`, `spfIncludes`, `dmarcPolicy` (`none`, `quarantine`, `reject`), and `dnsTechSignals` (15+ SaaS/deliverability tools detected via TXT/SPF)
 - Ad pixels and tech stack (45+ detections, including Shopify `web-pixels-manager` and `gtm.js` inspection): `adPixels`, `runsMetaAds`, `runsGoogleAds`, `runsTikTokAds`, `techStack`, `techByCategory`
 
 By default, `includePersonalEmails` is `false` so only generic corporate/role-based addresses (`contact@`, `sales@`, `support@`) are returned for GDPR/LGPD minimization.
 
 Instead of spinning up Chromium or Playwright, the Actor runs as a lightweight Python process using `curl_cffi` and async DNS lookups on 512 MB RAM. Skipping headless browsers avoids heavy memory overhead, keeps cold starts short, and lets batches of 1,000 domains finish in a single 512 MB container without OOMs.
 
-Pricing is flat at `$2.00 per 1,000 valid domains` (`status: "ok"`). Dead sites, timeouts, invalid domains, and Cloudflare blocks cost `$0`, and DNS MX detection (`hasValidMx`, `emailProvider`, `mxRecords`) is still returned in the dataset for those rows at no charge.
+Pricing is flat at `$2.00 per 1,000 valid domains` (`status: "ok"`). Dead sites, timeouts, invalid domains, and Cloudflare blocks cost `$0`, and DNS MX/SPF/DMARC & `dnsTechSignals` (`hasValidMx`, `emailProvider`, `mxRecords`, `spfRecord`, `spfIncludes`, `dmarcPolicy`, `dnsTechSignals`) are still returned in the dataset for those rows at no charge.
 
 ## Apify Cloud benchmarks (Build 0.2.4, 512 MB RAM)
 
@@ -56,7 +56,7 @@ Pricing is flat at `$2.00 per 1,000 valid domains` (`status: "ok"`). Dead sites,
 
 See [examples/sample_output.json](examples/sample_output.json) for a 3-domain sample (`chubbiesshorts.com`, `sallve.com.br`, and `luisaviaroma.com`) including a Shopify store, a Brazilian company with WhatsApp and Klaviyo, and a `$0` `blocked_cloudflare` record with its MX provider preserved.
 
-Unedited output from Build 0.2.5 run on 2026-12-16 (includePersonalEmails: false).
+Unedited output from Build 0.3.1 (v0.3) run on 2026-12-17 (includePersonalEmails: false).
 
 ```json
 {
@@ -81,6 +81,22 @@ Unedited output from Build 0.2.5 run on 2026-12-16 (includePersonalEmails: false
   "emailProvider": "Microsoft 365",
   "mxRecords": [
     "chubbiesshorts-com.mail.protection.outlook.com"
+  ],
+  "spfRecord": "v=spf1 include:spf.protection.outlook.com include:mailgun.org include:klaviyomail.com include:mail.epcservices.com include:mail.zendesk.com include:customeriomail.com ~all",
+  "spfIncludes": [
+    "spf.protection.outlook.com",
+    "mailgun.org",
+    "klaviyomail.com",
+    "mail.epcservices.com",
+    "mail.zendesk.com",
+    "customeriomail.com"
+  ],
+  "dmarcPolicy": "none",
+  "dnsTechSignals": [
+    "Atlassian",
+    "Klaviyo",
+    "Mailgun",
+    "Zendesk"
   ],
   "phones": [],
   "whatsappLinks": [],
