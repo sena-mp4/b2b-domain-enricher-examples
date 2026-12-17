@@ -88,6 +88,9 @@
       "name": "Poll Run Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
       "position": [
         940,
         300
@@ -147,6 +150,9 @@
       "name": "Fetch Dataset Items",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
       "position": [
         1440,
         240
@@ -260,7 +266,7 @@
             },
             {
               "id": "cond-ad-pixels-not-empty",
-              "leftValue": "={{ $json.adPixels }}",
+              "leftValue": "={{ Array.isArray($json.adPixels) ? $json.adPixels : [] }}",
               "rightValue": "",
               "operator": {
                 "type": "array",
@@ -270,7 +276,7 @@
             },
             {
               "id": "cond-google-workspace",
-              "leftValue": "={{ $json.emailProvider }}",
+              "leftValue": "={{ $json.emailProvider ?? '' }}",
               "rightValue": "Google Workspace",
               "operator": {
                 "type": "string",

@@ -8,6 +8,7 @@ import csv
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -20,12 +21,28 @@ ACTIVE_STATUSES = {"READY", "RUNNING", "ABORTING", "TIMING-OUT"}
 DEFAULT_POLL_WAIT_SECS = 60
 DEFAULT_MAX_POLL_ATTEMPTS = 60
 DATASET_PAGE_LIMIT = 1000
+DEFAULT_MAX_CHARGE_USD = 0.25
+TRANSIENT_HTTP_STATUSES = {429, 500, 502, 503, 504}
+TRANSIENT_RETRY_DELAYS = (2, 4, 8)
 
 DEFAULT_DOMAINS = [
     "rdstation.com",
     "nuvemshop.com.br",
     "olist.com",
 ]
+
+
+def _default_max_charge() -> float:
+    raw = os.environ.get("APIFY_MAX_CHARGE_USD", "").strip()
+    if not raw:
+        return DEFAULT_MAX_CHARGE_USD
+    try:
+        value = float(raw)
+    except ValueError as exc:
+        raise SystemExit(f"Invalid APIFY_MAX_CHARGE_USD={raw!r}: must be a positive number.") from exc
+    if value <= 0:
+        raise SystemExit(f"Invalid APIFY_MAX_CHARGE_USD={raw!r}: must be > 0.")
+    return value
 
 
 def parse_args() -> argparse.Namespace:
@@ -52,10 +69,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--max-charge",
         type=float,
-        default=float(os.environ["APIFY_MAX_CHARGE_USD"])
-        if os.environ.get("APIFY_MAX_CHARGE_USD", "").strip()
-        else None,
-        help="Optional maxTotalChargeUsd spend cap for the run (or set APIFY_MAX_CHARGE_USD).",
+        default=_default_max_charge(),
+        help=(
+            f"maxTotalChargeUsd spend cap for the run "
+            f"(default: {DEFAULT_MAX_CHARGE_USD} or APIFY_MAX_CHARGE_USD)."
+        ),
     )
     parser.add_argument(
         "--max-poll-attempts",
@@ -75,7 +93,39 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         help="Optional path to export ok results as CSV.",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.max_charge is not None and args.max_charge <= 0:
+        parser.error("--max-charge must be greater than 0.")
+    return args
+
+
+def _get_with_retries(
+    url: str,
+    *,
+    headers: dict[str, str],
+    params: dict[str, Any],
+    timeout: int | float,
+) -> requests.Response:
+    last_exc: Exception | None = None
+    for attempt in range(len(TRANSIENT_RETRY_DELAYS) + 1):
+        try:
+            response = requests.get(url, headers=headers, params=params, timeout=timeout)
+        except (requests.Timeout, requests.ConnectionError) as exc:
+            last_exc = exc
+            if attempt >= len(TRANSIENT_RETRY_DELAYS):
+                raise
+            time.sleep(TRANSIENT_RETRY_DELAYS[attempt])
+            continue
+
+        if response.status_code in TRANSIENT_HTTP_STATUSES and attempt < len(TRANSIENT_RETRY_DELAYS):
+            time.sleep(TRANSIENT_RETRY_DELAYS[attempt])
+            continue
+
+        response.raise_for_status()
+        return response
+
+    assert last_exc is not None
+    raise last_exc
 
 
 def start_run(
@@ -127,13 +177,12 @@ def wait_for_run(
                 f"(last status: '{status}')."
             )
         attempts += 1
-        response = requests.get(
+        response = _get_with_retries(
             f"{API_BASE_URL}/actor-runs/{run_id}",
             headers={"Authorization": f"Bearer {token}"},
             params={"waitForFinish": poll_wait_secs},
             timeout=poll_wait_secs + 15,
         )
-        response.raise_for_status()
         body = response.json()
         next_data = body.get("data") if isinstance(body, dict) else None
         if not isinstance(next_data, dict):
@@ -158,7 +207,7 @@ def fetch_dataset_items(
     offset = 0
 
     while True:
-        response = requests.get(
+        response = _get_with_retries(
             f"{API_BASE_URL}/datasets/{dataset_id}/items",
             headers={"Authorization": f"Bearer {token}"},
             params={
@@ -169,14 +218,17 @@ def fetch_dataset_items(
             },
             timeout=60,
         )
-        response.raise_for_status()
         batch = response.json()
         if not isinstance(batch, list):
             raise RuntimeError(f"Unexpected dataset response format: {type(batch).__name__}")
-        items.extend(batch)
-        if len(batch) < limit:
+        if not batch:
             break
+        items.extend(batch)
         offset += len(batch)
+        total_hdr = response.headers.get("X-Apify-Pagination-Total")
+        total = int(total_hdr) if total_hdr and total_hdr.isdigit() else None
+        if (total is not None and offset >= total) or (total is None and len(batch) < limit):
+            break
 
     return items
 

@@ -21,13 +21,13 @@ Instead of spinning up Chromium or Playwright, the Actor runs as a lightweight P
 
 Pricing is flat at `$2.00 per 1,000 valid domains` (`status: "ok"`). Dead sites, timeouts, invalid domains, and Cloudflare blocks cost `$0`, and DNS MX/SPF/DMARC & `dnsTechSignals` (`hasValidMx`, `emailProvider`, `mxRecords`, `spfRecord`, `spfIncludes`, `dmarcPolicy`, `dnsTechSignals`) are still returned in the dataset for those rows at no charge.
 
-## Apify Cloud benchmarks (Build 0.2.4, 512 MB RAM)
+## Apify Cloud benchmarks (512 MB RAM)
 
 | Dataset | Result | Runtime | Memory |
 | --- | --- | --- | --- |
-| 50 real D2C & SaaS domains | 48/50 `ok` (96%), 39 with active ad pixels | ~35s | < 290 MiB, 0 OOM |
-| 1,000 commercial Tranco domains (batch 1, zero HTTP pre-filtering) | 849/1,000 `ok` | 13.5 min | < 290 MiB, 0 OOM |
-| 1,000 commercial Tranco domains (batch 2, zero HTTP pre-filtering) | 837/1,000 `ok` | 16.4 min | < 290 MiB, 0 OOM |
+| 50 real D2C & SaaS domains (Build 0.3.2, `maxConcurrency: 5`) | 47/50 `ok` (94%), 35 with ad pixels, 47 SPF, 48 DMARC, 46 `dnsTechSignals` | ~67s | < 154 MiB, 0 OOM |
+| 1,000 commercial Tranco domains (batch 1, Build 0.2.4, zero HTTP pre-filtering) | 849/1,000 `ok` | 13.5 min | < 290 MiB, 0 OOM |
+| 1,000 commercial Tranco domains (batch 2, Build 0.2.4, zero HTTP pre-filtering) | 837/1,000 `ok` | 16.4 min | < 290 MiB, 0 OOM |
 
 ## Input and output schema
 
@@ -56,7 +56,7 @@ Pricing is flat at `$2.00 per 1,000 valid domains` (`status: "ok"`). Dead sites,
 
 See [examples/sample_output.json](examples/sample_output.json) for a 3-domain sample (`chubbiesshorts.com`, `sallve.com.br`, and `luisaviaroma.com`) including a Shopify store, a Brazilian company with WhatsApp and Klaviyo, and a `$0` `blocked_cloudflare` record with its MX provider preserved.
 
-Unedited output from Build 0.3.1 (v0.3) run on 2026-12-17 (includePersonalEmails: false).
+Unedited output from v0.3 (Build 0.3.2, `includePersonalEmails: false`).
 
 ```json
 {

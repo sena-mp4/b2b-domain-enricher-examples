@@ -30,7 +30,7 @@ PAYLOAD='{
 # abort the Actor run on Apify (the run continues billing in the background).
 # ==============================================================================
 if [[ "${USE_SYNC:-0}" == "1" ]]; then
-  curl -sS -X POST \
+  curl -sS --fail-with-body --max-time 305 -X POST \
     "https://api.apify.com/v2/acts/${ACTOR_ID}/run-sync-get-dataset-items?timeout=280&maxTotalChargeUsd=${MAX_CHARGE_USD}" \
     -H "Authorization: Bearer ${APIFY_TOKEN}" \
     -H "Content-Type: application/json" \
@@ -43,7 +43,7 @@ fi
 # ==============================================================================
 
 # 1. Start Actor run asynchronously with explicit spend cap
-START_JSON=$(curl -sS -X POST \
+START_JSON=$(curl -sS --fail-with-body --max-time 60 -X POST \
   "https://api.apify.com/v2/acts/${ACTOR_ID}/runs?maxTotalChargeUsd=${MAX_CHARGE_USD}" \
   -H "Authorization: Bearer ${APIFY_TOKEN}" \
   -H "Content-Type: application/json" \
@@ -57,12 +57,12 @@ DATASET_ID=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["de
 ATTEMPTS=0
 MAX_ATTEMPTS=60
 while [[ "${STATUS}" == "READY" || "${STATUS}" == "RUNNING" || "${STATUS}" == "ABORTING" || "${STATUS}" == "TIMING-OUT" ]]; do
-  ((ATTEMPTS++))
+  ATTEMPTS=$((ATTEMPTS + 1))
   if (( ATTEMPTS > MAX_ATTEMPTS )); then
     echo "Timed out waiting for run ${RUN_ID} (last status: ${STATUS})" >&2
     exit 1
   fi
-  POLL_JSON=$(curl -sS \
+  POLL_JSON=$(curl -sS --fail-with-body --max-time 75 --retry 3 --retry-delay 2 --retry-connrefused \
     "https://api.apify.com/v2/actor-runs/${RUN_ID}?waitForFinish=60" \
     -H "Authorization: Bearer ${APIFY_TOKEN}")
   STATUS=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["status"])' <<< "${POLL_JSON}")
@@ -74,6 +74,6 @@ if [[ "${STATUS}" != "SUCCEEDED" ]]; then
 fi
 
 # 3. Fetch clean dataset items
-curl -sS \
+curl -sS --fail-with-body --max-time 60 --retry 3 --retry-delay 2 --retry-connrefused \
   "https://api.apify.com/v2/datasets/${DATASET_ID}/items?clean=true&format=json&offset=0&limit=1000" \
   -H "Authorization: Bearer ${APIFY_TOKEN}"

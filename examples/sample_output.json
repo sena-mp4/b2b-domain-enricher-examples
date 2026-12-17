@@ -138,9 +138,9 @@
     "hasValidMx": true,
     "emailProvider": "Google Workspace",
     "mxRecords": [
+      "aspmx.l.google.com",
       "alt1.aspmx.l.google.com",
-      "alt2.aspmx.l.google.com",
-      "aspmx.l.google.com"
+      "alt2.aspmx.l.google.com"
     ],
     "spfRecord": "v=spf1 include:servers.mcsv.net include:spf.mandrillapp.com include:_spf.google.com -all",
     "spfIncludes": [
@@ -244,9 +244,9 @@
     "hasValidMx": true,
     "emailProvider": "Google Workspace",
     "mxRecords": [
+      "aspmx.l.google.com",
       "alt1.aspmx.l.google.com",
-      "alt2.aspmx.l.google.com",
-      "aspmx.l.google.com"
+      "alt2.aspmx.l.google.com"
     ],
     "spfRecord": "v=spf1 include:spf.luisaviaroma.com include:spfpartners1.luisaviaroma.com include:_spf.google.com include:amazonses.com include:mail.zendesk.com ~all",
     "spfIncludes": [
