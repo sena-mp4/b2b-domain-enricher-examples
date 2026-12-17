@@ -1,7 +1,9 @@
 # B2B Domain Enricher — Examples & n8n Template
 
 Code examples, sample JSON payloads, and an importable n8n lead qualification workflow for the [B2B Domain Enricher](https://apify.com/sena.mp4/domain-enricher) Apify Actor (`sena.mp4/domain-enricher`).
-You can inspect real output on 50 live stores before writing any code in the [50-store live demo Task](https://apify.com/sena.mp4/domain-enricher/examples/domain-enricher-task).
+
+- **Inspect real output from 50 live stores:** [CSV](examples/benchmark_50_stores.csv) / [JSON](examples/benchmark_50_stores.json)
+- **Run this exact 50-store Task on Apify:** [50-store live demo Task](https://apify.com/sena.mp4/domain-enricher/examples/domain-enricher-task)
 
 ## What it extracts, architecture, and pricing
 
@@ -52,105 +54,131 @@ Pricing is flat at `$2.00 per 1,000 valid domains` (`status: "ok"`). Dead sites,
 
 ### Output JSON (single item)
 
-See [examples/sample_output.json](examples/sample_output.json) for a 3-domain sample including a Shopify store, a Brazilian company with WhatsApp and RD Station, and a `$0` `blocked_cloudflare` record with its MX provider preserved.
+See [examples/sample_output.json](examples/sample_output.json) for a 3-domain sample (`chubbiesshorts.com`, `sallve.com.br`, and `luisaviaroma.com`) including a Shopify store, a Brazilian company with WhatsApp and Klaviyo, and a `$0` `blocked_cloudflare` record with its MX provider preserved.
+
+Unedited output from Build 0.2.5 run on 2026-12-16 (includePersonalEmails: false).
 
 ```json
 {
-  "input": "https://nordicbrewgoods.com",
-  "domain": "nordicbrewgoods.com",
-  "finalDomain": "nordicbrewgoods.com",
-  "finalUrl": "https://nordicbrewgoods.com/",
+  "input": "chubbiesshorts.com",
+  "domain": "chubbiesshorts.com",
+  "finalDomain": "chubbiesshorts.com",
+  "finalUrl": "https://www.chubbiesshorts.com/",
   "httpStatus": 200,
   "status": "ok",
-  "error": null,
-  "title": "Nordic Brew Goods | Specialty Coffee Equipment",
-  "metaDescription": "Precision pour-over brewers, grinders, and accessories shipped worldwide.",
+  "title": "Chubbies Shorts - Proper Length Men's Shorts & So Much More",
+  "metaDescription": "The weekend has arrived. Get the good times fired up. Shop our raddest weekend-built gear, and get free shipping & free returns.",
   "language": "en",
   "emails": [
-    "support@nordicbrewgoods.com",
-    "wholesale@nordicbrewgoods.com"
+    "support@chubbies.com"
   ],
   "genericEmails": [
-    "support@nordicbrewgoods.com",
-    "wholesale@nordicbrewgoods.com"
+    "support@chubbies.com"
   ],
   "personalEmails": [],
-  "personalEmailsFilteredOut": 1,
+  "personalEmailsFilteredOut": 0,
   "hasValidMx": true,
-  "emailProvider": "Google Workspace",
+  "emailProvider": "Microsoft 365",
   "mxRecords": [
-    "aspmx.l.google.com",
-    "alt1.aspmx.l.google.com",
-    "alt2.aspmx.l.google.com"
+    "chubbiesshorts-com.mail.protection.outlook.com"
   ],
-  "phones": [
-    "+14155550192"
-  ],
+  "phones": [],
   "whatsappLinks": [],
   "hasContactForm": true,
   "socialLinks": {
     "instagram": [
-      "https://www.instagram.com/nordicbrewgoods"
+      "https://www.instagram.com/chubbies"
     ],
-    "linkedin": [
-      "https://www.linkedin.com/company/nordic-brew-goods"
+    "facebook": [
+      "https://www.facebook.com/chubbies"
+    ],
+    "tiktok": [
+      "https://www.tiktok.com/@chubbiesshorts"
     ]
   },
   "adPixels": [
     "Google Ads",
-    "Meta Pixel"
+    "Meta Pixel",
+    "Microsoft Ads (UET)",
+    "Pinterest Tag",
+    "Reddit Pixel",
+    "Snap Pixel",
+    "TikTok Pixel"
   ],
   "runsMetaAds": true,
   "runsGoogleAds": true,
-  "runsTikTokAds": false,
+  "runsTikTokAds": true,
   "techStack": [
+    "Cloudflare",
     "Google Ads",
-    "Google Analytics 4",
     "Google Tag Manager",
     "Klaviyo",
+    "Mailgun",
     "Meta Pixel",
-    "Shopify"
+    "Microsoft Ads (UET)",
+    "Microsoft Clarity",
+    "Pinterest Tag",
+    "Reddit Pixel",
+    "Shopify",
+    "Snap Pixel",
+    "TikTok Pixel",
+    "Zendesk"
   ],
   "techByCategory": {
     "ads": [
       "Google Ads",
-      "Meta Pixel"
+      "Meta Pixel",
+      "Microsoft Ads (UET)",
+      "Pinterest Tag",
+      "Reddit Pixel",
+      "Snap Pixel",
+      "TikTok Pixel"
     ],
     "analytics": [
-      "Google Analytics 4",
-      "Google Tag Manager"
-    ],
-    "crm_marketing": [
-      "Klaviyo"
+      "Google Tag Manager",
+      "Microsoft Clarity"
     ],
     "ecommerce": [
       "Shopify"
+    ],
+    "infrastructure": [
+      "Cloudflare"
+    ],
+    "crm_marketing": [
+      "Klaviyo",
+      "Zendesk"
+    ],
+    "email_delivery": [
+      "Mailgun"
     ]
   },
   "robotsTxtChecked": true,
   "personalEmailsIncluded": false,
-  "pagesVisitedCount": 2,
+  "pagesVisitedCount": 3,
   "pagesVisited": [
-    "https://nordicbrewgoods.com/",
-    "https://nordicbrewgoods.com/pages/contact"
+    "https://www.chubbiesshorts.com/",
+    "https://www.chubbiesshorts.com/pages/help",
+    "https://www.chubbiesshorts.com/pages/about-us"
   ]
 }
 ```
 
 ## Quickstart
 
+All integrations use the official Apify v2 **async flow** (`Start -> Poll (?waitForFinish=60) -> Fetch Dataset Items`) with an explicit `maxTotalChargeUsd` spend cap so large batches never hit the 300s `run-sync-get-dataset-items` HTTP timeout.
+
 ### Python
 
 ```bash
 pip install -r examples/requirements.txt
 export APIFY_TOKEN="your_apify_token"
-python examples/enrich_domains.py
+python examples/enrich_domains.py --max-charge 0.25
 ```
 
 Pass custom domains or export results to CSV/JSON:
 
 ```bash
-python examples/enrich_domains.py shopify.com klaviyo.com --csv leads.csv --json full_output.json
+python examples/enrich_domains.py shopify.com klaviyo.com --max-charge 0.25 --csv leads.csv --json full_output.json
 ```
 
 ### cURL
@@ -160,11 +188,13 @@ export APIFY_TOKEN="your_apify_token"
 bash examples/run_curl.sh
 ```
 
+`examples/run_curl.sh` defaults to the 3-step async flow (`POST /runs` -> `GET /actor-runs/{runId}?waitForFinish=60` -> `GET /datasets/{datasetId}/items?clean=true`). For small quick batches (`< 150` domains / `< 5 min`), `USE_SYNC=1 bash examples/run_curl.sh` is also documented with `timeout=280`.
+
 ### n8n workflow
 
 1. Open your n8n workspace and choose **Import from File** (or paste the contents of [templates/n8n-lead-qualification.json](templates/n8n-lead-qualification.json)).
-2. Expose `APIFY_TOKEN` in your n8n environment variables, or switch the `Enrich Domains (Apify)` node to use an n8n HTTP Header Auth credential.
-3. Run the workflow. It enriches the sample domains, keeps leads where `status == "ok"`, `adPixels` is non-empty, and `emailProvider == "Google Workspace"`, and outputs flat fields ready for Google Sheets, Smartlead, or your CRM.
+2. Expose `APIFY_TOKEN` in your n8n environment variables, or switch the `Start Enricher Run (Apify)`, `Poll Run Status`, and `Fetch Dataset Items` nodes to use an n8n HTTP Header Auth credential.
+3. Run the workflow. It starts an async run with `maxTotalChargeUsd`, polls until `SUCCEEDED` (exiting cleanly on `FAILED`/`ABORTED`/`TIMED-OUT`), keeps leads where `status == "ok"`, `adPixels` is non-empty, and `emailProvider == "Google Workspace"`, and outputs flat fields ready for Google Sheets, Smartlead, or your CRM.
 
 ## Missing a tech signature or ad pixel?
 

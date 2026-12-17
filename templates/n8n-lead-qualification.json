@@ -28,7 +28,16 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/sena.mp4~domain-enricher/run-sync-get-dataset-items",
+        "url": "https://api.apify.com/v2/acts/sena.mp4~domain-enricher/runs",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "maxTotalChargeUsd",
+              "value": "1"
+            }
+          ]
+        },
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -46,16 +55,188 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ domains: $json.domains, maxPagesPerDomain: 4, respectRobotsTxt: true, includePersonalEmails: false, checkMxRecords: true, maxConcurrency: 25, scanTagManager: true, proxyConfiguration: { useApifyProxy: true } }) }}",
         "options": {
-          "timeout": 300000
+          "timeout": 60000
         }
       },
       "id": "a1b2c3d4-3333-4333-8333-000000000003",
-      "name": "Enrich Domains (Apify)",
+      "name": "Start Enricher Run (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         700,
         300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/actor-runs/{{ $json.data.id }}?waitForFinish=60",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 75000
+        }
+      },
+      "id": "a1b2c3d4-3333-4333-8333-000000000007",
+      "name": "Poll Run Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-run-succeeded",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "SUCCEEDED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-3333-4333-8333-000000000008",
+      "name": "Run Succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.data.defaultDatasetId }}/items?clean=true&format=json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "a1b2c3d4-3333-4333-8333-000000000009",
+      "name": "Fetch Dataset Items",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-status-running",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "RUNNING",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-status-ready",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "READY",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-status-timing-out",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "TIMING-OUT",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-status-aborting",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "ABORTING",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-3333-4333-8333-000000000010",
+      "name": "Still Running?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 10,
+        "unit": "seconds"
+      },
+      "id": "a1b2c3d4-3333-4333-8333-000000000011",
+      "name": "Wait 10s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1180,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Apify run {{ $json.data.id }} ended with status {{ $json.data.status }}"
+      },
+      "id": "a1b2c3d4-3333-4333-8333-000000000012",
+      "name": "Run Failed (Stop)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1700,
+        520
       ]
     },
     {
@@ -106,8 +287,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        960,
-        300
+        1700,
+        240
       ]
     },
     {
@@ -213,13 +394,13 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1220,
-        240
+        1960,
+        180
       ]
     },
     {
       "parameters": {
-        "content": "## Setup\n1. Set `APIFY_TOKEN` in your n8n environment variables (or replace the Authorization header with an n8n HTTP Header Auth credential).\n2. Edit the **Sample Domains** node or connect a Google Sheets / CRM trigger.\n3. Connect **Format Lead for CRM** to Google Sheets, Smartlead, Instantly, or HubSpot.",
+        "content": "## Setup\n1. Set `APIFY_TOKEN` in your n8n environment variables (or replace the Authorization header with an n8n HTTP Header Auth credential).\n2. This template uses the native Apify **async** flow (`Start Enricher Run (Apify)` with `maxTotalChargeUsd` -> `Poll Run Status` -> `Fetch Dataset Items`) to avoid the 300s sync HTTP timeout.\n3. Edit **Sample Domains** or connect a Google Sheets / CRM trigger, then connect **Format Lead for CRM** to your destination.",
         "height": 180,
         "width": 420
       },
@@ -249,14 +430,83 @@
       "main": [
         [
           {
-            "node": "Enrich Domains (Apify)",
+            "node": "Start Enricher Run (Apify)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Enrich Domains (Apify)": {
+    "Start Enricher Run (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Poll Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Run Status": {
+      "main": [
+        [
+          {
+            "node": "Run Succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Fetch Dataset Items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Still Running?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still Running?": {
+      "main": [
+        [
+          {
+            "node": "Wait 10s",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Run Failed (Stop)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 10s": {
+      "main": [
+        [
+          {
+            "node": "Poll Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Dataset Items": {
       "main": [
         [
           {

@@ -1,194 +1,225 @@
 [
   {
-    "input": "https://nordicbrewgoods.com",
-    "domain": "nordicbrewgoods.com",
-    "finalDomain": "nordicbrewgoods.com",
-    "finalUrl": "https://nordicbrewgoods.com/",
+    "input": "chubbiesshorts.com",
+    "domain": "chubbiesshorts.com",
+    "finalDomain": "chubbiesshorts.com",
+    "finalUrl": "https://www.chubbiesshorts.com/",
     "httpStatus": 200,
     "status": "ok",
-    "error": null,
-    "title": "Nordic Brew Goods | Specialty Coffee Equipment",
-    "metaDescription": "Precision pour-over brewers, grinders, and accessories shipped worldwide.",
+    "title": "Chubbies Shorts - Proper Length Men's Shorts & So Much More",
+    "metaDescription": "The weekend has arrived. Get the good times fired up. Shop our raddest weekend-built gear, and get free shipping & free returns.",
     "language": "en",
     "emails": [
-      "support@nordicbrewgoods.com",
-      "wholesale@nordicbrewgoods.com"
+      "support@chubbies.com"
     ],
     "genericEmails": [
-      "support@nordicbrewgoods.com",
-      "wholesale@nordicbrewgoods.com"
+      "support@chubbies.com"
     ],
     "personalEmails": [],
-    "personalEmailsFilteredOut": 1,
+    "personalEmailsFilteredOut": 0,
     "hasValidMx": true,
-    "emailProvider": "Google Workspace",
+    "emailProvider": "Microsoft 365",
     "mxRecords": [
-      "aspmx.l.google.com",
-      "alt1.aspmx.l.google.com",
-      "alt2.aspmx.l.google.com"
+      "chubbiesshorts-com.mail.protection.outlook.com"
     ],
-    "phones": [
-      "+14155550192"
-    ],
+    "phones": [],
     "whatsappLinks": [],
     "hasContactForm": true,
     "socialLinks": {
       "instagram": [
-        "https://www.instagram.com/nordicbrewgoods"
+        "https://www.instagram.com/chubbies"
       ],
-      "linkedin": [
-        "https://www.linkedin.com/company/nordic-brew-goods"
+      "facebook": [
+        "https://www.facebook.com/chubbies"
+      ],
+      "tiktok": [
+        "https://www.tiktok.com/@chubbiesshorts"
       ]
     },
     "adPixels": [
       "Google Ads",
-      "Meta Pixel"
+      "Meta Pixel",
+      "Microsoft Ads (UET)",
+      "Pinterest Tag",
+      "Reddit Pixel",
+      "Snap Pixel",
+      "TikTok Pixel"
     ],
     "runsMetaAds": true,
     "runsGoogleAds": true,
-    "runsTikTokAds": false,
+    "runsTikTokAds": true,
     "techStack": [
+      "Cloudflare",
       "Google Ads",
-      "Google Analytics 4",
       "Google Tag Manager",
       "Klaviyo",
+      "Mailgun",
       "Meta Pixel",
+      "Microsoft Ads (UET)",
+      "Microsoft Clarity",
+      "Pinterest Tag",
+      "Reddit Pixel",
+      "Shopify",
+      "Snap Pixel",
+      "TikTok Pixel",
+      "Zendesk"
+    ],
+    "techByCategory": {
+      "ads": [
+        "Google Ads",
+        "Meta Pixel",
+        "Microsoft Ads (UET)",
+        "Pinterest Tag",
+        "Reddit Pixel",
+        "Snap Pixel",
+        "TikTok Pixel"
+      ],
+      "analytics": [
+        "Google Tag Manager",
+        "Microsoft Clarity"
+      ],
+      "ecommerce": [
+        "Shopify"
+      ],
+      "infrastructure": [
+        "Cloudflare"
+      ],
+      "crm_marketing": [
+        "Klaviyo",
+        "Zendesk"
+      ],
+      "email_delivery": [
+        "Mailgun"
+      ]
+    },
+    "robotsTxtChecked": true,
+    "personalEmailsIncluded": false,
+    "pagesVisitedCount": 3,
+    "pagesVisited": [
+      "https://www.chubbiesshorts.com/",
+      "https://www.chubbiesshorts.com/pages/help",
+      "https://www.chubbiesshorts.com/pages/about-us"
+    ]
+  },
+  {
+    "input": "sallve.com.br",
+    "domain": "sallve.com.br",
+    "finalDomain": "sallve.com.br",
+    "finalUrl": "https://www.sallve.com.br/",
+    "httpStatus": 200,
+    "status": "ok",
+    "title": "",
+    "metaDescription": "",
+    "language": "pt-BR",
+    "emails": [
+      "oi@sallve.com.br"
+    ],
+    "genericEmails": [
+      "oi@sallve.com.br"
+    ],
+    "personalEmails": [],
+    "personalEmailsFilteredOut": 0,
+    "hasValidMx": true,
+    "emailProvider": "Google Workspace",
+    "mxRecords": [
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com",
+      "aspmx.l.google.com"
+    ],
+    "phones": [],
+    "whatsappLinks": [
+      "https://wa.me/5511955025784",
+      "https://wa.me/5511965766054"
+    ],
+    "hasContactForm": false,
+    "socialLinks": {
+      "instagram": [
+        "https://instagram.com/sallve"
+      ],
+      "facebook": [
+        "https://www.facebook.com/sallve"
+      ],
+      "x_twitter": [
+        "https://twitter.com/sallve"
+      ],
+      "tiktok": [
+        "https://tiktok.com/@sallve"
+      ]
+    },
+    "adPixels": [
+      "Meta Pixel"
+    ],
+    "runsMetaAds": true,
+    "runsGoogleAds": false,
+    "runsTikTokAds": false,
+    "techStack": [
+      "Cloudflare",
+      "Google Analytics",
+      "Google Tag Manager",
+      "Klaviyo",
+      "Mailchimp",
+      "Meta Pixel",
+      "Microsoft Clarity",
       "Shopify"
     ],
     "techByCategory": {
       "ads": [
-        "Google Ads",
         "Meta Pixel"
       ],
       "analytics": [
-        "Google Analytics 4",
-        "Google Tag Manager"
-      ],
-      "crm_marketing": [
-        "Klaviyo"
+        "Google Analytics",
+        "Google Tag Manager",
+        "Microsoft Clarity"
       ],
       "ecommerce": [
         "Shopify"
-      ]
-    },
-    "robotsTxtChecked": true,
-    "personalEmailsIncluded": false,
-    "pagesVisitedCount": 2,
-    "pagesVisited": [
-      "https://nordicbrewgoods.com/",
-      "https://nordicbrewgoods.com/pages/contact"
-    ]
-  },
-  {
-    "input": "vortexlogistica.com.br",
-    "domain": "vortexlogistica.com.br",
-    "finalDomain": "vortexlogistica.com.br",
-    "finalUrl": "https://www.vortexlogistica.com.br/",
-    "httpStatus": 200,
-    "status": "ok",
-    "error": null,
-    "title": "Vortex Logistica | Transporte B2B e Armazenagem",
-    "metaDescription": "Solucoes de distribuicao fracionada e armazenagem para industrias no Brasil.",
-    "language": "pt-BR",
-    "emails": [
-      "comercial@vortexlogistica.com.br"
-    ],
-    "genericEmails": [
-      "comercial@vortexlogistica.com.br"
-    ],
-    "personalEmails": [],
-    "personalEmailsFilteredOut": 2,
-    "hasValidMx": true,
-    "emailProvider": "Microsoft 365",
-    "mxRecords": [
-      "vortexlogistica-com-br.mail.protection.outlook.com"
-    ],
-    "phones": [
-      "+551130004410"
-    ],
-    "whatsappLinks": [
-      "https://wa.me/5511998765432"
-    ],
-    "hasContactForm": true,
-    "socialLinks": {
-      "linkedin": [
-        "https://www.linkedin.com/company/vortex-logistica"
-      ],
-      "instagram": [
-        "https://www.instagram.com/vortexlogistica"
-      ]
-    },
-    "adPixels": [
-      "Google Ads",
-      "LinkedIn Insight Tag"
-    ],
-    "runsMetaAds": false,
-    "runsGoogleAds": true,
-    "runsTikTokAds": false,
-    "techStack": [
-      "Google Ads",
-      "Google Tag Manager",
-      "LinkedIn Insight Tag",
-      "RD Station",
-      "WordPress"
-    ],
-    "techByCategory": {
-      "ads": [
-        "Google Ads",
-        "LinkedIn Insight Tag"
-      ],
-      "analytics": [
-        "Google Tag Manager"
-      ],
-      "cms": [
-        "WordPress"
       ],
       "crm_marketing": [
-        "RD Station"
+        "Klaviyo",
+        "Mailchimp"
+      ],
+      "infrastructure": [
+        "Cloudflare"
       ]
     },
     "robotsTxtChecked": true,
     "personalEmailsIncluded": false,
-    "pagesVisitedCount": 2,
+    "pagesVisitedCount": 1,
     "pagesVisited": [
-      "https://www.vortexlogistica.com.br/",
-      "https://www.vortexlogistica.com.br/contato"
+      "https://www.sallve.com.br/"
     ]
   },
   {
-    "input": "enterprisecloud.io",
-    "domain": "enterprisecloud.io",
-    "finalDomain": "enterprisecloud.io",
-    "finalUrl": "https://enterprisecloud.io/",
+    "input": "luisaviaroma.com",
+    "domain": "luisaviaroma.com",
+    "finalDomain": "luisaviaroma.com",
+    "finalUrl": "https://www.luisaviaroma.com/",
     "httpStatus": 403,
     "status": "blocked_cloudflare",
-    "error": "Blocked by Cloudflare challenge",
-    "title": "",
-    "metaDescription": "",
-    "language": null,
-    "emails": [],
-    "genericEmails": [],
-    "personalEmails": [],
-    "personalEmailsFilteredOut": 0,
-    "hasValidMx": true,
-    "emailProvider": "Proofpoint",
-    "mxRecords": [
-      "mxa-001a2b01.gslb.pphosted.com",
-      "mxb-001a2b01.gslb.pphosted.com"
+    "techStack": [
+      "Amazon SES",
+      "Cloudflare",
+      "Zendesk"
     ],
-    "phones": [],
-    "whatsappLinks": [],
-    "hasContactForm": false,
-    "socialLinks": {},
-    "adPixels": [],
-    "runsMetaAds": false,
-    "runsGoogleAds": false,
-    "runsTikTokAds": false,
-    "techStack": [],
-    "techByCategory": {},
+    "techByCategory": {
+      "infrastructure": [
+        "Cloudflare"
+      ],
+      "crm_marketing": [
+        "Zendesk"
+      ],
+      "email_delivery": [
+        "Amazon SES"
+      ]
+    },
     "robotsTxtChecked": true,
     "personalEmailsIncluded": false,
-    "pagesVisitedCount": 0,
-    "pagesVisited": []
+    "hasValidMx": true,
+    "emailProvider": "Google Workspace",
+    "mxRecords": [
+      "alt1.aspmx.l.google.com",
+      "alt2.aspmx.l.google.com",
+      "aspmx.l.google.com"
+    ]
   }
 ]

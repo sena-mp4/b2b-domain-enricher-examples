@@ -13,10 +13,13 @@ from typing import Any
 
 import requests
 
-ACTOR_ENDPOINT = (
-    "https://api.apify.com/v2/acts/"
-    "sena.mp4~domain-enricher/run-sync-get-dataset-items"
-)
+API_BASE_URL = "https://api.apify.com/v2"
+ACTOR_ID = "sena.mp4~domain-enricher"
+TERMINAL_STATUSES = {"SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT"}
+ACTIVE_STATUSES = {"READY", "RUNNING", "ABORTING", "TIMING-OUT"}
+DEFAULT_POLL_WAIT_SECS = 60
+DEFAULT_MAX_POLL_ATTEMPTS = 60
+DATASET_PAGE_LIMIT = 1000
 
 DEFAULT_DOMAINS = [
     "rdstation.com",
@@ -47,6 +50,20 @@ def parse_args() -> argparse.Namespace:
         help="Set includePersonalEmails=true (disabled by default for GDPR/LGPD).",
     )
     parser.add_argument(
+        "--max-charge",
+        type=float,
+        default=float(os.environ["APIFY_MAX_CHARGE_USD"])
+        if os.environ.get("APIFY_MAX_CHARGE_USD", "").strip()
+        else None,
+        help="Optional maxTotalChargeUsd spend cap for the run (or set APIFY_MAX_CHARGE_USD).",
+    )
+    parser.add_argument(
+        "--max-poll-attempts",
+        type=int,
+        default=DEFAULT_MAX_POLL_ATTEMPTS,
+        help=f"Maximum poll iterations before aborting wait (default: {DEFAULT_MAX_POLL_ATTEMPTS}).",
+    )
+    parser.add_argument(
         "--json",
         dest="json_path",
         type=Path,
@@ -61,11 +78,116 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def start_run(
+    token: str,
+    payload: dict[str, Any],
+    max_total_charge_usd: float | None = None,
+) -> dict[str, Any]:
+    params: dict[str, Any] = {}
+    if max_total_charge_usd is not None:
+        params["maxTotalChargeUsd"] = max_total_charge_usd
+
+    response = requests.post(
+        f"{API_BASE_URL}/acts/{ACTOR_ID}/runs",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+        },
+        params=params or None,
+        json=payload,
+        timeout=60,
+    )
+    response.raise_for_status()
+    body = response.json()
+    data = body.get("data") if isinstance(body, dict) else None
+    if not isinstance(data, dict) or not data.get("id"):
+        raise RuntimeError(f"Unexpected start-run response format: {body!r}")
+    return data
+
+
+def wait_for_run(
+    token: str,
+    run_id: str,
+    initial_data: dict[str, Any] | None = None,
+    poll_wait_secs: int = DEFAULT_POLL_WAIT_SECS,
+    max_poll_attempts: int = DEFAULT_MAX_POLL_ATTEMPTS,
+) -> dict[str, Any]:
+    data = dict(initial_data) if isinstance(initial_data, dict) else {"id": run_id, "status": "READY"}
+    status = data.get("status")
+    attempts = 0
+
+    while status not in TERMINAL_STATUSES:
+        if status not in ACTIVE_STATUSES:
+            raise RuntimeError(
+                f"Apify run {run_id} returned unexpected status '{status}'."
+            )
+        if attempts >= max_poll_attempts:
+            raise RuntimeError(
+                f"Apify run {run_id} did not finish within {max_poll_attempts} poll attempts "
+                f"(last status: '{status}')."
+            )
+        attempts += 1
+        response = requests.get(
+            f"{API_BASE_URL}/actor-runs/{run_id}",
+            headers={"Authorization": f"Bearer {token}"},
+            params={"waitForFinish": poll_wait_secs},
+            timeout=poll_wait_secs + 15,
+        )
+        response.raise_for_status()
+        body = response.json()
+        next_data = body.get("data") if isinstance(body, dict) else None
+        if not isinstance(next_data, dict):
+            raise RuntimeError(f"Unexpected poll response format for run {run_id}: {body!r}")
+        data = next_data
+        status = data.get("status")
+
+    if status != "SUCCEEDED":
+        raise RuntimeError(
+            f"Apify run {run_id} ended with status '{status}'. "
+            f"Inspect run details in Apify Console: https://console.apify.com/actors/runs/{run_id}"
+        )
+    return data
+
+
+def fetch_dataset_items(
+    token: str,
+    dataset_id: str,
+    limit: int = DATASET_PAGE_LIMIT,
+) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    offset = 0
+
+    while True:
+        response = requests.get(
+            f"{API_BASE_URL}/datasets/{dataset_id}/items",
+            headers={"Authorization": f"Bearer {token}"},
+            params={
+                "clean": "true",
+                "format": "json",
+                "offset": offset,
+                "limit": limit,
+            },
+            timeout=60,
+        )
+        response.raise_for_status()
+        batch = response.json()
+        if not isinstance(batch, list):
+            raise RuntimeError(f"Unexpected dataset response format: {type(batch).__name__}")
+        items.extend(batch)
+        if len(batch) < limit:
+            break
+        offset += len(batch)
+
+    return items
+
+
 def enrich_domains(
     token: str,
     domains: list[str],
     max_pages_per_domain: int = 4,
     include_personal_emails: bool = False,
+    max_total_charge_usd: float | None = None,
+    max_poll_attempts: int = DEFAULT_MAX_POLL_ATTEMPTS,
 ) -> list[dict[str, Any]]:
     payload = {
         "domains": domains,
@@ -80,20 +202,21 @@ def enrich_domains(
         },
     }
 
-    response = requests.post(
-        ACTOR_ENDPOINT,
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json",
-        },
-        json=payload,
-        timeout=300,
+    run_data = start_run(
+        token=token,
+        payload=payload,
+        max_total_charge_usd=max_total_charge_usd,
     )
-    response.raise_for_status()
-    data = response.json()
-    if not isinstance(data, list):
-        raise RuntimeError(f"Unexpected API response format: {type(data).__name__}")
-    return data
+    final_run = wait_for_run(
+        token=token,
+        run_id=run_data["id"],
+        initial_data=run_data,
+        max_poll_attempts=max_poll_attempts,
+    )
+    dataset_id = final_run.get("defaultDatasetId")
+    if not dataset_id:
+        raise RuntimeError(f"Apify run {run_data['id']} succeeded without a defaultDatasetId.")
+    return fetch_dataset_items(token=token, dataset_id=dataset_id)
 
 
 def write_csv(rows: list[dict[str, Any]], path: Path) -> None:
@@ -180,12 +303,14 @@ def main() -> int:
             domains=args.domains,
             max_pages_per_domain=args.max_pages,
             include_personal_emails=args.include_personal_emails,
+            max_total_charge_usd=args.max_charge,
+            max_poll_attempts=args.max_poll_attempts,
         )
     except requests.HTTPError as exc:
         print(f"Apify API error ({exc.response.status_code}): {exc.response.text}", file=sys.stderr)
         return 1
-    except requests.RequestException as exc:
-        print(f"Request failed: {exc}", file=sys.stderr)
+    except (requests.RequestException, RuntimeError) as exc:
+        print(f"Enrichment failed: {exc}", file=sys.stderr)
         return 1
 
     print_summary(items)
